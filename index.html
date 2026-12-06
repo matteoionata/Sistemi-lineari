@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3157d5">
+<meta name="description" content="Percorso interattivo per imparare i sistemi lineari di due equazioni in due incognite.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Matematica Lab – Sistemi lineari</title>
+<style>
+:root{--blue:#3157d5;--violet:#7557d5;--ink:#17213b;--muted:#66718b;--bg:#f3f6ff;--card:#fff;--line:#e4e9f5;--green:#16845b;--red:#c43c50;--yellow:#fff4d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#3157d5,#7655d8);color:#fff;padding:24px max(18px,calc((100% - 1040px)/2)) 28px}
+.brand{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+header h1{font-size:clamp(27px,5vw,40px);line-height:1.12;margin:12px 0 8px}header p{max-width:680px;margin:0;color:#e8ecff}
+main{max-width:1040px;margin:22px auto;padding:0 16px 50px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:5px 0 14px}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:13px;font-weight:700;cursor:pointer}
+nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:0 0 16px;box-shadow:0 7px 22px #253c7410}
+h2{font-size:24px;margin:0 0 10px}h3{margin:18px 0 8px;font-size:18px}
+p{margin:8px 0}.muted{color:var(--muted)}.formula{font-family:Georgia,serif;font-size:21px;line-height:1.8;background:#f4f6ff;border-radius:12px;padding:12px 16px;margin:12px 0;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;cursor:pointer;text-align:left;color:var(--ink)}
+.tile strong{display:block;font-size:17px;margin:4px 0}.tile span{font-size:13px;color:var(--muted)}
+button.primary,button.secondary{border:0;border-radius:12px;padding:11px 16px;font-weight:750;cursor:pointer}
+.primary{background:var(--blue);color:#fff}.secondary{background:#edf1ff;color:var(--blue)}
+label{display:block;font-weight:650;font-size:14px;margin:9px 0 4px}input,select{width:100%;padding:11px;border:1px solid #cfd7ea;border-radius:10px;font:inherit;background:white}
+.coeffs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end}.coeffs small{color:var(--muted);display:block;text-align:center}
+.result{padding:13px;border-radius:12px;background:#eef8f3;margin-top:12px}.error{background:#fff0f1;color:#9e2538}.note{background:var(--yellow);padding:12px 14px;border-radius:12px}
+.steps{padding-left:22px}.steps li{margin:8px 0}
+canvas{width:100%;max-width:650px;height:360px;border:1px solid var(--line);border-radius:14px;background:#fff;display:block}
+.option{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;color:var(--ink)}
+.option.selected{border:2px solid var(--blue);background:#f1f4ff}.option.correct{border:2px solid var(--green);background:#effaf5}.option.wrong{border:2px solid var(--red);background:#fff2f3}
+.progress{height:9px;background:#e6eaf5;border-radius:99px;overflow:hidden}.progress>div{height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));width:0}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+@media(max-width:600px){header{padding-top:20px}.card{padding:16px}.coeffs{grid-template-columns:repeat(3,1fr)}canvas{height:300px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">Matematica Lab</div>
+ <h1>Sistemi lineari</h1>
+ <p>Esplora, sperimenta e risolvi sistemi di due equazioni in due incognite. Impara un passaggio alla volta.</p>
+</header>
+<main>
+<nav id="nav">
+ <button class="active" data-tab="home">Home</button><button data-tab="canon">Forma canonica</button><button data-tab="classifica">Classificazione</button><button data-tab="metodi">Quattro metodi</button><button data-tab="lab">Laboratorio</button><button data-tab="grafico">Grafico</button><button data-tab="quiz">Test finale</button>
+</nav>
+<section id="home" class="panel active">
+ <div class="card"><h2>Benvenuto nel laboratorio!</h2><p>Un sistema lineare di due equazioni in due incognite rappresenta, dal punto di vista geometrico, una coppia di rette nel piano cartesiano.</p><div class="formula">{ a₁x + b₁y = c₁<br>  a₂x + b₂y = c₂ }</div><p>Il percorso ti guiderà dalla forma canonica alla classificazione, dai metodi al grafico. Alla fine potrai verificare ciò che hai imparato con 20 domande.</p></div>
+ <div class="grid">
+  <button class="tile" data-go="canon">① <strong>Impara la forma canonica</strong><span>Riconosci coefficienti e termini noti.</span></button>
+  <button class="tile" data-go="classifica">② <strong>Classifica un sistema</strong><span>Determinato, impossibile o indeterminato.</span></button>
+  <button class="tile" data-go="metodi">③ <strong>Scopri i quattro metodi</strong><span>Sostituzione, confronto, riduzione e Cramer.</span></button>
+  <button class="tile" data-go="lab">④ <strong>Prova tu</strong><span>Inserisci i coefficienti e verifica i calcoli.</span></button>
+  <button class="tile" data-go="grafico">⑤ <strong>Visualizza le rette</strong><span>Collega la soluzione al punto d'intersezione.</span></button>
+  <button class="tile" data-go="quiz">⑥ <strong>Mettiti alla prova</strong><span>20 domande a risposta multipla.</span></button>
+ </div>
+</section>
+<section id="canon" class="panel">
+ <div class="card"><h2>1. La forma canonica</h2><p>La forma canonica di un sistema lineare di due equazioni in due incognite è:</p><div class="formula">{ a₁x + b₁y = c₁<br>  a₂x + b₂y = c₂ }</div><p><b>a₁, a₂</b> sono i coefficienti di x; <b>b₁, b₂</b> quelli di y; <b>c₁, c₂</b> i termini noti. I coefficienti possono essere positivi, negativi o nulli.</p>
+ <h3>Esempio guidato</h3><div class="formula">{ 2x + 3y − 5 = 0<br>  4x − y + 7 = 0 }</div><ol class="steps"><li>Raggruppa i termini con x e y al primo membro.</li><li>Trasporta i termini noti al secondo membro, cambiando segno.</li><li>Ottieni: <b>2x + 3y = 5</b> e <b>4x − y = −7</b>.</li></ol><div class="note">Attenzione: quando un termine attraversa il segno di uguaglianza, cambia segno.</div></div>
+ <div class="card"><h3>Mini-esercizio</h3><p>Completa la forma canonica di: 3x − 2y + 6 = 0</p><label>Termine noto al secondo membro</label><select id="canonAnswer"><option value="">Scegli…</option><option value="6">6</option><option value="-6">−6</option><option value="2">2</option></select><button class="primary" onclick="checkCanon()">Verifica</button><div id="canonFeedback" aria-live="polite"></div></div>
+</section>
+<section id="classifica" class="panel">
+ <div class="card"><h2>2. Come si classifica un sistema?</h2><p>Confrontiamo i rapporti tra i coefficienti. Per evitare divisioni per zero, possiamo usare i prodotti incrociati.</p>
+ <div class="formula">D = a₁b₂ − a₂b₁</div>
+ <ul class="steps"><li><b>D ≠ 0:</b> sistema determinato, una sola soluzione; le rette sono incidenti.</li><li><b>D = 0</b> e almeno uno tra D<sub>x</sub>, D<sub>y</sub> è diverso da zero: sistema impossibile; rette parallele distinte.</li><li><b>D = D<sub>x</sub> = D<sub>y</sub> = 0:</b> sistema indeterminato; rette coincidenti, infinite soluzioni.</li></ul>
+ <p class="muted">Dₓ = c₁b₂ − c₂b₁; Dᵧ = a₁c₂ − a₂c₁. Questi determinanti sono anche quelli usati nel metodo di Cramer.</p></div>
+ <div class="grid">
+ <div class="card"><h3>Determinato</h3><div class="formula">{ x + y = 5<br>  x − y = 1 }</div><p>Le rette si incontrano in un solo punto: (3, 2).</p></div>
+ <div class="card"><h3>Impossibile</h3><div class="formula">{ x + y = 5<br>  2x + 2y = 12 }</div><p>Stessa direzione, intercette diverse: nessun punto in comune.</p></div>
+ <div class="card"><h3>Indeterminato</h3><div class="formula">{ x + y = 5<br>  2x + 2y = 10 }</div><p>Le due equazioni descrivono la stessa retta.</p></div>
+ </div>
+</section>
+<section id="metodi" class="panel">
+ <div class="card"><h2>3. I quattro metodi di risoluzione</h2><p>Usiamo sempre lo stesso sistema per confrontare i procedimenti:</p><div class="formula">{ x + y = 5<br>  2x − y = 1 }</div>
+ <h3>Metodo di sostituzione</h3><ol class="steps"><li>Dalla prima equazione ricava y = 5 − x.</li><li>Sostituisci nella seconda: 2x − (5 − x) = 1.</li><li>Riduci: 3x − 5 = 1, quindi 3x = 6 e x = 2.</li><li>Calcola y = 5 − 2 = 3. Soluzione: (2, 3).</li></ol>
+ <h3>Metodo di confronto</h3><ol class="steps"><li>Ricava y dalla prima: y = 5 − x.</li><li>Ricava y dalla seconda: y = 2x − 1.</li><li>Uguaglia: 5 − x = 2x − 1, quindi 3x = 6.</li><li>x = 2 e y = 3.</li></ol>
+ <h3>Metodo di riduzione</h3><ol class="steps"><li>Somma le equazioni: (x + y) + (2x − y) = 5 + 1.</li><li>La y si elimina: 3x = 6, quindi x = 2.</li><li>Sostituisci nella prima: 2 + y = 5, dunque y = 3.</li></ol>
+ <h3>Metodo di Cramer</h3><div class="formula">D = |1  1; 2  −1| = −1 − 2 = −3<br>Dₓ = |5  1; 1  −1| = −5 − 1 = −6<br>Dᵧ = |1  5; 2  1| = 1 − 10 = −9</div><p>D è diverso da zero, quindi x = Dₓ/D = 2 e y = Dᵧ/D = 3.</p></div>
+</section>
+<section id="lab" class="panel">
+ <div class="card"><h2>4. Laboratorio: inserisci un sistema</h2><p class="muted">Inserisci i coefficienti nella forma a₁x + b₁y = c₁; a₂x + b₂y = c₂.</p>
+ <div class="coeffs">
+ <div><small>a₁</small><input id="a1" type="number" value="1" step="any"></div><div><small>b₁</small><input id="b1" type="number" value="1" step="any"></div><div><small>c₁</small><input id="c1" type="number" value="5" step="any"></div>
+ <div><small>a₂</small><input id="a2" type="number" value="2" step="any"></div><div><small>b₂</small><input id="b2" type="number" value="-1" step="any"></div><div><small>c₂</small><input id="c2" type="number" value="1" step="any"></div>
+ </div>
+ <label>Metodo di risoluzione</label><select id="method"><option value="sostituzione">Sostituzione</option><option value="confronto">Confronto</option><option value="riduzione">Riduzione</option><option value="cramer">Cramer</option></select>
+ <p><button class="primary" onclick="solve()">Analizza e risolvi</button></p><div id="labResult" aria-live="polite"></div></div>
+</section>
+<section id="grafico" class="panel">
+ <div class="card"><h2>5. Le rette nel piano cartesiano</h2><p>Il punto d'intersezione delle rette rappresenta la soluzione del sistema. Usa il laboratorio per modificare i coefficienti e poi torna qui: il grafico si aggiorna automaticamente.</p><canvas id="plot" width="700" height="420" aria-label="Grafico delle due rette"></canvas><p class="muted" id="graphCaption">Sistema di esempio: x + y = 5; 2x − y = 1.</p></div>
+</section>
+<section id="quiz" class="panel">
+ <div class="card"><h2>6. Test finale</h2><p>20 domande, quattro alternative e una sola risposta corretta. Il punteggio finale è espresso in ventesimi e in percentuale.</p><div class="progress"><div id="bar"></div></div><p id="quizCount" class="muted">Domanda 1 di 20</p><div id="question"></div><div id="options"></div><div id="quizFeedback" aria-live="polite"></div><button id="nextQ" class="primary" onclick="nextQuestion()" disabled>Prossima domanda</button><div id="quizEnd"></div><button class="secondary" onclick="restartQuiz()">Ricomincia il test</button></div>
+</section>
+<footer>Matematica Lab · Sistemi lineari · Materiale didattico</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function go(tab){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='grafico')drawGraph();window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+function checkCanon(){let ok=$('canonAnswer').value==='-6';$('canonFeedback').className='result '+(ok?'':'error');$('canonFeedback').textContent=ok?'Corretto! Il termine +6 diventa −6 al secondo membro.':'Riprova: portando +6 al secondo membro, il suo segno cambia.'}
+let current={a1:1,b1:1,c1:5,a2:2,b2:-1,c2:1}, lastSolution={type:'unique',x:2,y:3};
+function getSystem(){let s={};for(let k of ['a1','b1','c1','a2','b2','c2']){s[k]=Number($(k).value);if($(k).value.trim()===''||!Number.isFinite(s[k]))throw Error('Compila tutti i coefficienti con numeri validi.')}return s}
+function n(v){return Number.isInteger(v)?String(v):Number(v.toFixed(4)).toString()}
+function analyse(s){let D=s.a1*s.b2-s.a2*s.b1,Dx=s.c1*s.b2-s.c2*s.b1,Dy=s.a1*s.c2-s.a2*s.c1;let eps=1e-10;return {D,Dx,Dy,type:Math.abs(D)>eps?'unique':(Math.abs(Dx)>eps||Math.abs(Dy)>eps?'none':'infinite'),x:Math.abs(D)>eps?Dx/D:null,y:Math.abs(D)>eps?Dy/D:null}}
+function solve(){try{let s=getSystem();current=s;let r=analyse(s);lastSolution=r;let out=$('labResult');out.className='result';let title=r.type==='unique'?'Sistema determinato':r.type==='none'?'Sistema impossibile':'Sistema indeterminato';let msg=`<b>${title}</b><br>D = ${n(r.D)}; Dₓ = ${n(r.Dx)}; Dᵧ = ${n(r.Dy)}.<br>`;if(r.type==='unique')msg+=`Soluzione: x = ${n(r.x)}, y = ${n(r.y)}.<br>`;else if(r.type==='none')msg+='Il sistema non ha soluzioni: le rette sono parallele e distinte.';else msg+='Il sistema ha infinite soluzioni: le due equazioni sono proporzionali e rappresentano la stessa retta.';msg+=`<br><br><b>Procedimento (${ $('method').selectedOptions[0].text }):</b><br>${methodExplanation(s,r,$('method').value)}`;out.innerHTML=msg;drawGraph()}catch(e){$('labResult').className='result error';$('labResult').textContent=e.message}}
+function methodExplanation(s,r,m){if(r.type!=='unique')return 'Il determinante principale è nullo: il metodo scelto non produce una soluzione unica. Usa il criterio dei determinanti per classificare il sistema.';let x=n(r.x),y=n(r.y);if(m==='cramer')return `D = a₁b₂ − a₂b₁ = ${n(r.D)}. Dₓ = ${n(r.Dx)}; Dᵧ = ${n(r.Dy)}. Quindi x = Dₓ/D = ${x}; y = Dᵧ/D = ${y}.`;if(m==='riduzione')return `Combina le equazioni per eliminare una delle incognite. Si ottiene la soluzione x = ${x}, y = ${y}. Per vedere i passaggi numerici specifici, scegli un sistema con coefficienti interi semplici.`;if(m==='confronto')return `Isola la stessa incognita in entrambe le equazioni, uguaglia le espressioni e risolvi. Risultato: x = ${x}, y = ${y}.`;return `Isola un'incognita in una delle equazioni e sostituisci l'espressione nell'altra. Risultato: x = ${x}, y = ${y}.`}
+function drawGraph(){let c=$('plot');if(!c)return;let ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);let xmin=-8,xmax=8,ymin=-7,ymax=9,X=x=> (x-xmin)/(xmax-xmin)*w,Y=y=>h-(y-ymin)/(ymax-ymin)*h;ctx.strokeStyle='#e7ebf4';ctx.lineWidth=1;for(let x=xmin;x<=xmax;x++){ctx.beginPath();ctx.moveTo(X(x),0);ctx.lineTo(X(x),h);ctx.stroke()}for(let y=ymin;y<=ymax;y++){ctx.beginPath();ctx.moveTo(0,Y(y));ctx.lineTo(w,Y(y));ctx.stroke()}ctx.strokeStyle='#68738c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(0),0);ctx.lineTo(X(0),h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(w,Y(0));ctx.stroke();ctx.fillStyle='#66718b';ctx.font='12px sans-serif';for(let x=xmin;x<=xmax;x+=2)ctx.fillText(x,X(x)+3,Y(0)-5);for(let y=ymin;y<=ymax;y+=2)if(y!==0)ctx.fillText(y,X(0)+5,Y(y)-3);
+let s=current;function line(a,b,c,color){ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();let started=false;for(let px=0;px<=w;px++){let xv=xmin+px/w*(xmax-xmin);let yv;if(Math.abs(b)>1e-10)yv=(c-a*xv)/b;else{if(Math.abs(a)<1e-10)return;let xx=c/a;if(!started){ctx.moveTo(X(xx),0);ctx.lineTo(X(xx),h);started=true}continue}if(yv>=ymin-2&&yv<=ymax+2){if(!started){ctx.moveTo(px,Y(yv));started=true}else ctx.lineTo(px,Y(yv))}}ctx.stroke()}line(s.a1,s.b1,s.c1,'#3157d5');line(s.a2,s.b2,s.c2,'#e05b78');let r=analyse(s);if(r.type==='unique'&&r.x>=xmin&&r.x<=xmax&&r.y>=ymin&&r.y<=ymax){ctx.fillStyle='#16845b';ctx.beginPath();ctx.arc(X(r.x),Y(r.y),6,0,Math.PI*2);ctx.fill()}$('graphCaption').textContent=`Blu: ${n(s.a1)}x + ${n(s.b1)}y = ${n(s.c1)} · Rosa: ${n(s.a2)}x + ${n(s.b2)}y = ${n(s.c2)}.`}
+const questions=[
+['Qual è la forma canonica di un sistema lineare in due incognite?',['ax+by=c; dx+ey=f','ax²+by=c; dx+ey=f','ax+by²=c; dx+ey=f','ax+by=c²; dx+ey=f'],0,'Ogni equazione è di primo grado in x e y.'],
+['Nell’equazione 3x − 2y = 7, qual è il coefficiente di y?',['3','−2','7','2'],1,'Il coefficiente è il numero che moltiplica y, compreso il segno.'],
+['Portando +4 al secondo membro, quale segno assume?',['Rimane +','Diventa −','Diventa 0','Diventa ×'],1,'Attraversando il segno di uguaglianza, il termine cambia segno.'],
+['Quando un sistema è determinato?',['Non ha soluzioni','Ha infinite soluzioni','Ha una sola soluzione','Ha sempre x=y'],2,'Le rette sono incidenti in un solo punto.'],
+['Geometricamente, un sistema impossibile rappresenta:',['Rette coincidenti','Rette parallele distinte','Rette perpendicolari','Una sola retta'],1,'Due rette parallele distinte non hanno punti in comune.'],
+['Un sistema indeterminato ha:',['Nessuna soluzione','Una soluzione','Due soluzioni','Infinite soluzioni'],3,'Le equazioni rappresentano la stessa retta.'],
+['Se D=a₁b₂−a₂b₁ è diverso da zero, il sistema è:',['Determinato','Impossibile','Indeterminato','Non lineare'],0,'D diverso da zero garantisce una soluzione unica.'],
+['Nel metodo di sostituzione, dopo aver isolato y:',['Si elimina x sommando','Si sostituisce l’espressione nell’altra equazione','Si calcola D','Si disegna solo una retta'],1,'L’espressione isolata viene inserita nell’altra equazione.'],
+['Nel metodo del confronto si:',['Uguagliano due espressioni della stessa incognita','Sommano sempre le equazioni','Calcola solo D','Moltiplicano i termini noti'],0,'Si ricava la stessa incognita da entrambe le equazioni e si uguagliano i risultati.'],
+['Il metodo di riduzione consiste nel:',['Disegnare le rette','Eliminare un’incognita sommando o sottraendo le equazioni','Dividere sempre per x','Scambiare i termini'],1,'Si scelgono coefficienti opposti per una delle incognite.'],
+['Nel metodo di Cramer, x si calcola con:',['D/Dₓ','Dᵧ/D','Dₓ/D','Dₓ·D'],2,'Per D diverso da zero, x=Dₓ/D.'],
+['Per applicare Cramer a una soluzione unica occorre:',['D=0','D diverso da zero','Dₓ=0 sempre','c₁=c₂'],1,'Il determinante principale deve essere non nullo.'],
+['Risolvi: x+y=6 e x−y=2. Quanto vale x?',['2','3','4','6'],2,'Sommando le equazioni: 2x=8, quindi x=4.'],
+['Nel sistema x+y=6 e x−y=2, quanto vale y?',['1','2','4','6'],1,'Con x=4, dalla prima equazione y=2.'],
+['Le rette y=2x+1 e y=2x−3 sono:',['Coincidenti','Incidenti','Parallele distinte','Perpendicolari'],2,'Hanno lo stesso coefficiente angolare e intercette diverse.'],
+['Le rette y=−x+4 e y=−x+4 sono:',['Parallele distinte','Coincidenti','Incidenti in un punto','Verticali'],1,'Le due equazioni descrivono esattamente la stessa retta.'],
+['Quale coppia è un sistema determinato?',['x+y=2; 2x+2y=4','x+y=2; x+y=5','x+y=2; x−y=0','2x+2y=4; x+y=2'],2,'Le due rette hanno pendenze diverse e si incontrano in un punto.'],
+['Se due rette si incontrano nel punto (2,3), cosa rappresenta la coppia?',['Una soluzione del sistema','Un coefficiente','Il determinante','Una retta parallela'],0,'Il punto comune soddisfa entrambe le equazioni.'],
+['Se D=0, Dₓ=0 e Dᵧ=0, il sistema è:',['Determinato','Impossibile','Indeterminato','Non lineare'],2,'Tutti i determinanti sono nulli: le equazioni sono proporzionali.'],
+['Qual è la soluzione di x+y=5 e 2x−y=1?',['(1,4)','(2,3)','(3,2)','(4,1)'],1,'Sommando si ottiene 3x=6, quindi x=2 e y=3.']
+];
+let qi=0,answers=[],locked=false;
+function renderQuestion(){let q=questions[qi];$('quizCount').textContent=`Domanda ${qi+1} di ${questions.length}`;$('bar').style.width=((qi)/questions.length*100)+'%';$('question').innerHTML=`<h3>${q[0]}</h3>`;$('options').innerHTML='';q[1].forEach((v,i)=>{let b=document.createElement('button');b.className='option';b.textContent=String.fromCharCode(65+i)+'. '+v;b.onclick=()=>choose(i);$('options').appendChild(b)});$('quizFeedback').textContent='';$('nextQ').disabled=true;$('nextQ').textContent=qi===questions.length-1?'Concludi il test':'Prossima domanda';locked=false}
+function choose(i){if(locked)return;locked=true;let q=questions[qi];answers[qi]=i;document.querySelectorAll('.option').forEach((b,j)=>{if(j===q[2])b.classList.add('correct');if(j===i&&i!==q[2])b.classList.add('wrong')});$('quizFeedback').className='result '+(i===q[2]?'':'error');$('quizFeedback').textContent=(i===q[2]?'Risposta corretta. ':'Risposta non corretta. ')+q[3];$('nextQ').disabled=false}
+function nextQuestion(){if(!locked)return;if(qi<questions.length-1){qi++;renderQuestion()}else finishQuiz()}
+function finishQuiz(){let score=answers.reduce((v,a,i)=>v+(a===questions[i][2]?1:0),0);$('bar').style.width='100%';$('quizCount').textContent='Test completato';$('question').innerHTML=`<h3>Risultato: ${score}/20</h3><p>${Math.round(score/20*100)}% di risposte corrette · Valutazione indicativa: ${(score/2).toFixed(1)}/10</p>`;$('options').innerHTML='';$('quizFeedback').textContent='';$('nextQ').disabled=true;$('nextQ').style.display='none';$('quizEnd').innerHTML='<h3>Riepilogo delle risposte</h3>'+questions.map((q,i)=>`<p><b>${i+1}.</b> ${answers[i]===q[2]?'✓':'✗'} ${q[1][q[2]]} <span class="muted">— ${q[3]}</span></p>`).join('')}
+function restartQuiz(){qi=0;answers=[];$('nextQ').style.display='inline-block';renderQuestion()}
+renderQuestion();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
